@@ -60,12 +60,20 @@ function AccountSettingsPage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
+    const pendingAvatar = avatarFile;
+
     try {
-      await accountService.updateProfile({
+      const result = await accountService.updateProfile({
         fname: firstName,
         lname: lastName,
-        avatar: avatarFile,
+        avatar: pendingAvatar,
       });
+
+      if (pendingAvatar && !result.user?.avatar) {
+        toast.error(
+          "Your name was saved, but the avatar file did not upload. Use a JPG or PNG under 1MB and try again."
+        );
+      }
 
       // Refresh the cached current user so other UI (sidebar/topbar) updates immediately.
       try {
@@ -73,13 +81,30 @@ function AccountSettingsPage() {
         storeCurrentUser(user);
         setAvatarUserSnapshot({ avatar: user.avatar, avatar_url: user.avatar_url });
         if (user.avatar) setAvatarFileName(user.avatar);
+        setAvatarFile(null);
         notifyCurrentUserUpdated();
       } catch {
-        // ignore
+        if (result.user) {
+          storeCurrentUser(result.user as User);
+          setAvatarUserSnapshot({
+            avatar: result.user.avatar,
+            avatar_url: result.user.avatar_url,
+          });
+          if (result.user.avatar) setAvatarFileName(result.user.avatar);
+          setAvatarFile(null);
+          notifyCurrentUserUpdated();
+        }
       }
 
-      toast.success("Profile updated successfully");
+      if (!pendingAvatar || result.user?.avatar) {
+        toast.success("Profile updated successfully");
+      }
     } catch (err: any) {
+      const avatarErrors = err.response?.data?.errors?.avatar;
+      if (Array.isArray(avatarErrors) && avatarErrors[0]) {
+        toast.error(String(avatarErrors[0]));
+        return;
+      }
       toast.error(err.response?.data?.message || "Failed to update profile");
     }
   };

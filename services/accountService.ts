@@ -40,14 +40,15 @@ export const accountService = {
     formData.append("lname", payload.lname);
 
     if (payload.avatar) {
-      formData.append("avatar", payload.avatar);
+      formData.append("avatar", payload.avatar, payload.avatar.name || "avatar.jpg");
     }
 
-    const { data } = await axiosInstance.post("/user/profile", formData, {
-      headers: { "Content-Type": "multipart/form-data" },
-    });
+    const { data } = await axiosInstance.post("/user/profile", formData);
 
-    return data;
+    return data as {
+      message: string;
+      user: User;
+    };
   },
 
   /* 🔹 Update email */

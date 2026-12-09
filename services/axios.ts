@@ -18,6 +18,22 @@ const axiosInstance: AxiosInstance = axios.create({
 axiosInstance.interceptors.request.use((config) => {
   // Global loading overlay disabled: do not call loading.start()
 
+  // Let the browser set multipart boundaries (manual Content-Type breaks file uploads).
+  if (typeof FormData !== "undefined" && config.data instanceof FormData) {
+    if (config.headers) {
+      const headers = config.headers as Record<string, unknown> & {
+        delete?: (name: string) => void;
+      };
+      if (typeof headers.delete === "function") {
+        headers.delete("Content-Type");
+        headers.delete("content-type");
+      } else {
+        delete headers["Content-Type"];
+        delete headers["content-type"];
+      }
+    }
+  }
+
   if (typeof window !== "undefined") {
     const token = localStorage.getItem("auth_token");
     if (token) {
