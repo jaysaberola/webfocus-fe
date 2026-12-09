@@ -1,3 +1,4 @@
+import { postMultipartAuth } from "@/lib/apiMultipart";
 import { axiosInstance } from "@/services/axios";
 
 /* =======================
@@ -24,8 +25,9 @@ export interface User {
 ======================= */
 export const accountService = {
   /* 🔹 Get current user */
-  async getCurrentUser(): Promise<User> {
-    const { data } = await axiosInstance.get("/user");
+  async getCurrentUser(opts?: { noCache?: boolean }): Promise<User> {
+    const suffix = opts?.noCache ? `?_${Date.now()}` : "";
+    const { data } = await axiosInstance.get(`/user${suffix}`);
     return data;
   },
 
@@ -39,16 +41,17 @@ export const accountService = {
     formData.append("fname", payload.fname);
     formData.append("lname", payload.lname);
 
+    const hasAvatar = Boolean(payload.avatar);
     if (payload.avatar) {
       formData.append("avatar", payload.avatar, payload.avatar.name || "avatar.jpg");
     }
 
-    const { data } = await axiosInstance.post("/user/profile", formData);
+    if (hasAvatar) {
+      return postMultipartAuth<{ message: string; user: User }>("/user/profile", formData);
+    }
 
-    return data as {
-      message: string;
-      user: User;
-    };
+    const { data } = await axiosInstance.post("/user/profile", formData);
+    return data as { message: string; user: User };
   },
 
   /* 🔹 Update email */

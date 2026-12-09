@@ -4,7 +4,11 @@ import AdminLayout from "@/components/Layout/AdminLayout";
 import { useEffect } from "react";
 import { accountService } from "@/services/accountService";
 import { toast } from "@/lib/toast";
-import { notifyCurrentUserUpdated, resolveUserAvatarUrl, storeCurrentUser } from "@/lib/currentUser";
+import {
+  getCurrentUserCached,
+  notifyCurrentUserUpdated,
+  resolveUserAvatarUrl,
+} from "@/lib/currentUser";
 import type { User } from "@/services/accountService";
 import CmsModuleShell from "@/components/Modules/CmsModuleShell";
 import {
@@ -24,8 +28,7 @@ function AccountSettingsPage() {
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [firstName, setFirstName] = useState("Adminz");
   const [lastName, setLastName] = useState("Istratorz");
-  const [avatarFileName, setAvatarFileName] = useState("300x300 w.jpg");
-  const [avatarUserSnapshot, setAvatarUserSnapshot] = useState<Pick<User, "avatar" | "avatar_url"> | null>(null);
+  const [profileUser, setProfileUser] = useState<User | null>(null);
   const [email, setEmail] = useState("wsiprod.demo@gmail.com");
 
   const [showPasswordForm, setShowPasswordForm] = useState(false);
@@ -40,20 +43,18 @@ function AccountSettingsPage() {
       ? `${firstName[0]}${lastName[0]}`
       : firstName?.[0] || "U";
 
-  const avatarUrl = avatarFile
-    ? URL.createObjectURL(avatarFile)
-    : resolveUserAvatarUrl(
-        avatarFileName && avatarFileName !== "300x300 w.jpg"
-          ? { avatar: avatarFileName, avatar_url: avatarUserSnapshot?.avatar_url }
-          : avatarUserSnapshot
-      );
+  const avatarUrl = avatarFile ? URL.createObjectURL(avatarFile) : resolveUserAvatarUrl(profileUser);
+  const avatarFileLabel = avatarFile
+    ? avatarFile.name
+    : profileUser?.avatar
+      ? profileUser.avatar.split("/").pop() || profileUser.avatar
+      : "No file selected";
 
 
 
   const handleAvatarChange = (e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       setAvatarFile(e.target.files[0]);
-      setAvatarFileName(e.target.files[0].name);
     }
   };
 
@@ -69,32 +70,20 @@ function AccountSettingsPage() {
         avatar: pendingAvatar,
       });
 
-      if (pendingAvatar && !result.user?.avatar) {
+      if (pendingAvatar && (result as { avatar_uploaded?: boolean }).avatar_uploaded === false) {
         toast.error(
-          "Your name was saved, but the avatar file did not upload. Use a JPG or PNG under 1MB and try again."
+          "Your name was saved, but the avatar file did not upload. Use a JPG or PNG under 2MB and try again."
+        );
+      } else if (pendingAvatar && !result.user?.avatar) {
+        toast.error(
+          "Your name was saved, but the avatar file did not upload. Use a JPG or PNG under 2MB and try again."
         );
       }
 
-      // Refresh the cached current user so other UI (sidebar/topbar) updates immediately.
-      try {
-        const user = await accountService.getCurrentUser();
-        storeCurrentUser(user);
-        setAvatarUserSnapshot({ avatar: user.avatar, avatar_url: user.avatar_url });
-        if (user.avatar) setAvatarFileName(user.avatar);
-        setAvatarFile(null);
-        notifyCurrentUserUpdated();
-      } catch {
-        if (result.user) {
-          storeCurrentUser(result.user as User);
-          setAvatarUserSnapshot({
-            avatar: result.user.avatar,
-            avatar_url: result.user.avatar_url,
-          });
-          if (result.user.avatar) setAvatarFileName(result.user.avatar);
-          setAvatarFile(null);
-          notifyCurrentUserUpdated();
-        }
-      }
+      const user = await getCurrentUserCached({ force: true });
+      setProfileUser(user);
+      setAvatarFile(null);
+      notifyCurrentUserUpdated();
 
       if (!pendingAvatar || result.user?.avatar) {
         toast.success("Profile updated successfully");
@@ -113,16 +102,12 @@ function AccountSettingsPage() {
   useEffect(() => {
     const loadUser = async () => {
       try {
-        const user = await accountService.getCurrentUser();
+        const user = await getCurrentUserCached({ force: true });
 
+        setProfileUser(user);
         setFirstName(user.fname);
         setLastName(user.lname);
         setEmail(user.email);
-
-        setAvatarUserSnapshot({ avatar: user.avatar, avatar_url: user.avatar_url });
-        if (user.avatar) {
-          setAvatarFileName(user.avatar);
-        }
       } catch (err) {
         console.error("Failed to load user", err);
       }
@@ -193,7 +178,7 @@ function AccountSettingsPage() {
                     <CmsSettingsFileField
                       label="Avatar"
                       previewUrl={avatarUrl}
-                      fileName={avatarFileName}
+                      fileName={avatarFileLabel}
                       hint="300×300 px • Max 1MB • JPEG or PNG"
                       accept=".jpeg,.jpg,.png"
                       onChange={handleAvatarChange}

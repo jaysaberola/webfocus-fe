@@ -19,18 +19,19 @@ axiosInstance.interceptors.request.use((config) => {
   // Global loading overlay disabled: do not call loading.start()
 
   // Let the browser set multipart boundaries (manual Content-Type breaks file uploads).
-  if (typeof FormData !== "undefined" && config.data instanceof FormData) {
-    if (config.headers) {
-      const headers = config.headers as Record<string, unknown> & {
-        delete?: (name: string) => void;
-      };
-      if (typeof headers.delete === "function") {
-        headers.delete("Content-Type");
-        headers.delete("content-type");
-      } else {
-        delete headers["Content-Type"];
-        delete headers["content-type"];
-      }
+  if (typeof FormData !== "undefined" && config.data instanceof FormData && config.headers) {
+    const headers = config.headers as Record<string, unknown> & {
+      delete?: (name: string) => void;
+      setContentType?: (value?: unknown) => void;
+    };
+    if (typeof headers.setContentType === "function") {
+      headers.setContentType(undefined);
+    } else if (typeof headers.delete === "function") {
+      headers.delete("Content-Type");
+      headers.delete("content-type");
+    } else {
+      delete headers["Content-Type"];
+      delete headers["content-type"];
     }
   }
 
@@ -79,7 +80,20 @@ axiosInstance.interceptors.response.use(
 
     // Log helpful debug information for 5xx/4xx responses
     try {
-      if (error.response?.status !== 429) {
+      const cfg: any = error.config;
+      const headerVal =
+        cfg?.headers?.["X-Silent-Error"] ??
+        cfg?.headers?.["x-silent-error"] ??
+        cfg?.headers?.["X-No-Loading"] ??
+        cfg?.headers?.["x-no-loading"];
+      const silent =
+        headerVal === true ||
+        headerVal === "true" ||
+        headerVal === 1 ||
+        headerVal === "1" ||
+        (typeof cfg?.url === "string" && cfg.url.includes("/cms-help/progress"));
+
+      if (!silent && error.response?.status !== 429) {
         console.error("Axios error:", {
           url: error.config?.url,
           method: error.config?.method,
