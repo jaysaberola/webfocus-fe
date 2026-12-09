@@ -9,6 +9,7 @@ export interface User {
   lname: string;
   email: string;
   avatar?: string;
+  avatar_url?: string | null;
   role?: string;
   role_description?: string;
   user_type?: string;

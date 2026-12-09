@@ -1,15 +1,15 @@
+import {
+  buildCmsMapCard,
+  buildCmsOfficeHoursCard,
+  buildCmsOfficeInfoCard,
+  buildDefaultContactUsCmsPageHtml,
+} from "@/lib/cmsContactPageMarkup";
 import { buildCmsContactFormMarkup } from "@/lib/cmsContactFormMarkup";
+import { WEBFOCUS_OFFICE } from "@/lib/webfocusOffice";
 import { isContactUsPageSlug } from "@/lib/isContactUsPageSlug";
 import { CMS_TEMPLATES_CATEGORY, CANVAS7_WEBSITE_TEMPLATES } from "./grapesWebsiteTemplates";
 
 export const CMS_CONTACT_US_TEMPLATES_CATEGORY = "Contact Us Templates";
-
-const OFFICE = {
-  company: "WebFocus Solutions, Inc.",
-  address: "Unit 907-909, Antel Global Corporate Center, Julia Vargas Avenue, Ortigas Center, Pasig City",
-  phone: "+63 (2) 8706-5796",
-  email: "customercare@webfocus.ph",
-};
 
 function formCard(extraStyle = "") {
   return `<div style="padding:28px;border-radius:24px;background:#fff;border:1px solid #e2e8f0;box-shadow:0 20px 44px rgba(15,23,42,.08);${extraStyle}">${buildCmsContactFormMarkup()}</div>`;
@@ -22,11 +22,11 @@ function infoPanel(dark = false) {
   return `
     <div style="padding:28px;border-radius:24px;background:${bg};color:${color};">
       <p style="margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;opacity:.85;">Our Office</p>
-      <h2 style="margin:0 0 14px;font-size:30px;line-height:1.15;">${OFFICE.company}</h2>
-      <p style="margin:0 0 18px;color:${muted};line-height:1.75;">${OFFICE.address}</p>
-      <p style="margin:0 0 8px;color:${muted};"><strong style="color:${color};">Phone:</strong> ${OFFICE.phone}</p>
-      <p style="margin:0;color:${muted};"><strong style="color:${color};">Email:</strong> ${OFFICE.email}</p>
-      <p style="margin:18px 0 0;font-size:13px;color:${muted};">Mon–Fri, 8:00 AM – 5:00 PM (PHT)</p>
+      <h2 style="margin:0 0 14px;font-size:30px;line-height:1.15;">${WEBFOCUS_OFFICE.company}</h2>
+      <p style="margin:0 0 18px;color:${muted};line-height:1.75;">${WEBFOCUS_OFFICE.addressLine}</p>
+      <p style="margin:0 0 8px;color:${muted};"><strong style="color:${color};">Phone:</strong> ${WEBFOCUS_OFFICE.phone}</p>
+      <p style="margin:0;color:${muted};"><strong style="color:${color};">Email:</strong> ${WEBFOCUS_OFFICE.email}</p>
+      <p style="margin:18px 0 0;font-size:13px;color:${muted};">${WEBFOCUS_OFFICE.hoursShort}</p>
     </div>`;
 }
 
@@ -38,6 +38,12 @@ type ContactTemplateDef = {
 };
 
 const CONTACT_TEMPLATES: ContactTemplateDef[] = [
+  {
+    id: "cms-contact-tpl-official",
+    label: "00 · WebFocus Official (Map)",
+    thumb: "https://images.unsplash.com/photo-1524661135-423995f22d0b?w=640&q=80",
+    content: buildDefaultContactUsCmsPageHtml(),
+  },
   {
     id: "cms-contact-tpl-split-indigo",
     label: "01 · Split Indigo",
@@ -69,16 +75,11 @@ const CONTACT_TEMPLATES: ContactTemplateDef[] = [
     label: "03 · Map & Form",
     thumb: "https://images.unsplash.com/photo-1524661135-423995f22d0b?w=640&q=80",
     content: `
-      <div class="public-contact cms-contact-page" data-cms-contact-page="1" data-cms-contact-template="map-focus" style="font-family:Inter,Segoe UI,sans-serif;">
-        <div style="min-height:280px;background:linear-gradient(180deg,#e2e8f0,#f8fafc);display:flex;align-items:center;justify-content:center;padding:32px;text-align:center;">
-          <div>
-            <h1 style="margin:0 0 8px;font-size:36px;color:#0f172a;">Visit our Pasig office</h1>
-            <p style="margin:0;color:#64748b;max-width:520px;">${OFFICE.address}</p>
-          </div>
-        </div>
-        <div style="max-width:1120px;margin:0 auto;padding:32px 20px;display:grid;grid-template-columns:1fr 1.1fr;gap:20px;">
-          ${infoPanel(false)}
-          ${formCard("box-shadow:none;border-radius:20px;")}
+      <div class="public-contact cms-contact-page" data-cms-contact-page="1" data-cms-contact-template="map-focus" style="font-family:Inter,Segoe UI,sans-serif;background:#f8fafc;">
+        ${buildCmsMapCard({ minHeight: 360 })}
+        <div style="max-width:1120px;margin:0 auto;padding:32px 20px;display:flex;flex-wrap:wrap;gap:20px;">
+          <div style="flex:1 1 300px;">${buildCmsOfficeInfoCard({ compact: true })}</div>
+          <div style="flex:1 1 420px;">${formCard("box-shadow:none;border-radius:20px;")}</div>
         </div>
       </div>`,
   },
@@ -89,12 +90,12 @@ const CONTACT_TEMPLATES: ContactTemplateDef[] = [
     content: `
       <div class="public-contact cms-contact-page" data-cms-contact-page="1" data-cms-contact-template="corporate-cards" style="padding:56px 20px;background:#fff;font-family:Inter,Segoe UI,sans-serif;">
         <div style="max-width:1120px;margin:0 auto;">
-          <h1 style="margin:0 0 8px;font-size:40px;text-align:center;color:#0f172a;">Contact ${OFFICE.company}</h1>
+          <h1 style="margin:0 0 8px;font-size:40px;text-align:center;color:#0f172a;">Contact ${WEBFOCUS_OFFICE.company}</h1>
           <p style="margin:0 auto 28px;max-width:620px;text-align:center;color:#64748b;line-height:1.7;">Choose the channel that fits your request, then submit the inquiry form.</p>
           <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:24px;">
-            <div style="padding:20px;border-radius:18px;border:1px solid #e2e8f0;background:#f8fafc;"><strong>Address</strong><p style="margin:8px 0 0;color:#64748b;font-size:14px;line-height:1.6;">${OFFICE.address}</p></div>
-            <div style="padding:20px;border-radius:18px;border:1px solid #e2e8f0;background:#f8fafc;"><strong>Phone</strong><p style="margin:8px 0 0;color:#64748b;font-size:14px;">${OFFICE.phone}</p></div>
-            <div style="padding:20px;border-radius:18px;border:1px solid #e2e8f0;background:#f8fafc;"><strong>Email</strong><p style="margin:8px 0 0;color:#64748b;font-size:14px;">${OFFICE.email}</p></div>
+            <div style="padding:20px;border-radius:18px;border:1px solid #e2e8f0;background:#f8fafc;"><strong>Address</strong><p style="margin:8px 0 0;color:#64748b;font-size:14px;line-height:1.6;">${WEBFOCUS_OFFICE.addressLine}</p></div>
+            <div style="padding:20px;border-radius:18px;border:1px solid #e2e8f0;background:#f8fafc;"><strong>Phone</strong><p style="margin:8px 0 0;color:#64748b;font-size:14px;">${WEBFOCUS_OFFICE.phone}</p></div>
+            <div style="padding:20px;border-radius:18px;border:1px solid #e2e8f0;background:#f8fafc;"><strong>Email</strong><p style="margin:8px 0 0;color:#64748b;font-size:14px;">${WEBFOCUS_OFFICE.email}</p></div>
           </div>
           ${formCard()}
         </div>
@@ -152,9 +153,9 @@ const CONTACT_TEMPLATES: ContactTemplateDef[] = [
         <div style="max-width:1120px;margin:0 auto;border-radius:28px;overflow:hidden;display:grid;grid-template-columns:1fr 1.15fr;background:#fff;border:1px solid #99f6e4;">
           <div style="padding:32px;background:linear-gradient(180deg,#0f766e,#115e59);color:#fff;">
             <h1 style="margin:0 0 12px;font-size:34px;">Contact Us</h1>
-            <p style="margin:0 0 20px;color:#ccfbf1;line-height:1.7;">${OFFICE.company}</p>
-            <p style="margin:0 0 8px;color:#99f6e4;">${OFFICE.phone}</p>
-            <p style="margin:0;color:#99f6e4;">${OFFICE.email}</p>
+            <p style="margin:0 0 20px;color:#ccfbf1;line-height:1.7;">${WEBFOCUS_OFFICE.company}</p>
+            <p style="margin:0 0 8px;color:#99f6e4;">${WEBFOCUS_OFFICE.phone}</p>
+            <p style="margin:0;color:#99f6e4;">${WEBFOCUS_OFFICE.email}</p>
           </div>
           <div style="padding:28px;">${buildCmsContactFormMarkup({ title: "Request a callback", hint: "We typically respond within one business day." })}</div>
         </div>
@@ -176,7 +177,7 @@ const CONTACT_TEMPLATES: ContactTemplateDef[] = [
             <div style="padding:28px;border-radius:24px;background:#ffedd5;border:1px solid #fdba74;">
               <h3 style="margin:0 0 12px;color:#9a3412;">Office hours</h3>
               <p style="margin:0 0 16px;color:#78350f;line-height:1.7;">Monday – Friday<br/>8:00 AM – 5:00 PM (PHT)</p>
-              <p style="margin:0;color:#78350f;font-size:14px;line-height:1.7;">${OFFICE.address}</p>
+              <p style="margin:0;color:#78350f;font-size:14px;line-height:1.7;">${WEBFOCUS_OFFICE.addressLine}</p>
             </div>
           </div>
         </div>
@@ -184,13 +185,19 @@ const CONTACT_TEMPLATES: ContactTemplateDef[] = [
   },
   {
     id: "cms-contact-tpl-sidebar-light",
-    label: "10 · Sidebar Light",
+    label: "10 · Sidebar + Map",
     thumb: "https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=640&q=80",
     content: `
       <div class="public-contact cms-contact-page" data-cms-contact-page="1" data-cms-contact-template="sidebar-light" style="padding:48px 20px;background:#f1f5f9;font-family:Inter,Segoe UI,sans-serif;">
-        <div style="max-width:1120px;margin:0 auto;display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start;">
-          <aside>${infoPanel(false)}</aside>
-          <main>${formCard()}</main>
+        <div style="max-width:1120px;margin:0 auto;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;">
+          <aside style="flex:1 1 280px;max-width:340px;display:grid;gap:14px;">
+            ${buildCmsOfficeInfoCard({ compact: true })}
+            ${buildCmsOfficeHoursCard()}
+          </aside>
+          <main style="flex:1 1 400px;display:grid;gap:18px;">
+            ${buildCmsMapCard({ minHeight: 280 })}
+            ${formCard()}
+          </main>
         </div>
       </div>`,
   },

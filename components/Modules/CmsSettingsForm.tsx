@@ -1,4 +1,4 @@
-import { ChangeEvent, ReactNode, useState } from "react";
+import { ChangeEvent, ReactNode, useEffect, useState } from "react";
 
 type CmsSettingsSectionProps = {
   title: string;
@@ -206,11 +206,19 @@ export function CmsSettingsProfileCard({
   avatarUrl?: string;
   initials: string;
 }) {
+  const [avatarFailed, setAvatarFailed] = useState(false);
+
+  useEffect(() => {
+    setAvatarFailed(false);
+  }, [avatarUrl]);
+
+  const showAvatar = Boolean(avatarUrl && !avatarFailed);
+
   return (
     <div className="cms-settings-profile-card">
       <div className="cms-settings-profile-card__avatar">
-        {avatarUrl ? (
-          <img src={avatarUrl} alt={name} />
+        {showAvatar ? (
+          <img src={avatarUrl} alt={name} onError={() => setAvatarFailed(true)} />
         ) : (
           <span>{initials.toUpperCase()}</span>
         )}

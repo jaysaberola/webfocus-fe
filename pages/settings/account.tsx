@@ -4,7 +4,8 @@ import AdminLayout from "@/components/Layout/AdminLayout";
 import { useEffect } from "react";
 import { accountService } from "@/services/accountService";
 import { toast } from "@/lib/toast";
-import { notifyCurrentUserUpdated, resolveAvatarUrl, storeCurrentUser } from "@/lib/currentUser";
+import { notifyCurrentUserUpdated, resolveUserAvatarUrl, storeCurrentUser } from "@/lib/currentUser";
+import type { User } from "@/services/accountService";
 import CmsModuleShell from "@/components/Modules/CmsModuleShell";
 import {
   CmsSettingsField,
@@ -24,6 +25,7 @@ function AccountSettingsPage() {
   const [firstName, setFirstName] = useState("Adminz");
   const [lastName, setLastName] = useState("Istratorz");
   const [avatarFileName, setAvatarFileName] = useState("300x300 w.jpg");
+  const [avatarUserSnapshot, setAvatarUserSnapshot] = useState<Pick<User, "avatar" | "avatar_url"> | null>(null);
   const [email, setEmail] = useState("wsiprod.demo@gmail.com");
 
   const [showPasswordForm, setShowPasswordForm] = useState(false);
@@ -40,9 +42,11 @@ function AccountSettingsPage() {
 
   const avatarUrl = avatarFile
     ? URL.createObjectURL(avatarFile)
-    : avatarFileName && avatarFileName !== "300x300 w.jpg"
-      ? resolveAvatarUrl(avatarFileName)
-      : undefined;
+    : resolveUserAvatarUrl(
+        avatarFileName && avatarFileName !== "300x300 w.jpg"
+          ? { avatar: avatarFileName, avatar_url: avatarUserSnapshot?.avatar_url }
+          : avatarUserSnapshot
+      );
 
 
 
@@ -67,6 +71,8 @@ function AccountSettingsPage() {
       try {
         const user = await accountService.getCurrentUser();
         storeCurrentUser(user);
+        setAvatarUserSnapshot({ avatar: user.avatar, avatar_url: user.avatar_url });
+        if (user.avatar) setAvatarFileName(user.avatar);
         notifyCurrentUserUpdated();
       } catch {
         // ignore
@@ -88,6 +94,7 @@ function AccountSettingsPage() {
         setLastName(user.lname);
         setEmail(user.email);
 
+        setAvatarUserSnapshot({ avatar: user.avatar, avatar_url: user.avatar_url });
         if (user.avatar) {
           setAvatarFileName(user.avatar);
         }

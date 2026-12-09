@@ -210,10 +210,6 @@ export default function WebsiteSummary({ stats, loading = false, compact = false
 
   const isBusy = loading || settingsLoading;
 
-  const apiBase = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
-  const logoUrl = settings?.company_logo ? `${apiBase}/storage/${settings.company_logo}` : null;
-  const faviconUrl = settings?.website_favicon ? `${apiBase}/storage/${settings.website_favicon}` : null;
-
   const checklist = useMemo(() => {
     const items = [
       { key: "logo", label: "Logo", ok: !!settings?.company_logo },

@@ -7,7 +7,7 @@ import {
   type PublicCustomer,
 } from "@/services/publicCustomerService";
 import { customerDisplayName } from "@/lib/customerPortal/mockData";
-import { getCurrentUserCached, notifyCurrentUserUpdated, resolveAvatarUrl } from "@/lib/currentUser";
+import { getCurrentUserCached, notifyCurrentUserUpdated, resolveAvatarUrl, resolveUserAvatarUrl } from "@/lib/currentUser";
 import { readStoredAuthToken } from "@/lib/authToken";
 import { getRoleDisplayLabel, isCmsPortalUser, isStaffUser } from "@/lib/userRoles";
 import { scheduleIdleTask, useStoredPublicAuthState } from "@/lib/publicAuthState";
@@ -172,7 +172,7 @@ export default function SignInDropdown({
   const customerAvatarUrl = resolveAvatarUrl(customer?.avatar);
   const adminDisplayName = customerDisplayName(adminUser?.fname, adminUser?.lname) || "Admin User";
   const adminInitial = (adminDisplayName.charAt(0) || "A").toUpperCase();
-  const adminAvatarUrl = resolveAvatarUrl(adminUser?.avatar);
+  const adminAvatarUrl = resolveUserAvatarUrl(adminUser);
   const showCustomerAvatar = Boolean(customerAvatarUrl && !customerAvatarFailed);
   const showAdminAvatar = Boolean(adminAvatarUrl && !adminAvatarFailed);
   const showCmsPortalLink = isCmsPortalUser(adminUser);

@@ -3,7 +3,8 @@ import React from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import ConfirmModal from "@/components/UI/ConfirmModal";
-import { getCurrentUserCached, initialsForUser, readStoredCurrentUser, resolveAvatarUrl, subscribeCurrentUserUpdated } from "@/lib/currentUser";
+import { getCurrentUserCached, readStoredCurrentUser, subscribeCurrentUserUpdated } from "@/lib/currentUser";
+import UserAvatarImage from "@/components/UI/UserAvatarImage";
 import { getWebsiteSettingsCached, readStoredWebsiteSettings, resolveWebsiteAssetUrl, subscribeWebsiteSettingsUpdated } from "@/lib/websiteSettings";
 import type { User } from "@/services/accountService";
 import { logout } from "@/services/authService";
@@ -65,9 +66,6 @@ export default function Topbar({ onToggleSidebar, sidebarToggleRef, sidebarHidde
   React.useEffect(() => {
     setLogoFailed(false);
   }, [logoUrl]);
-
-  const avatarUrl = React.useMemo(() => resolveAvatarUrl(currentUser?.avatar), [currentUser?.avatar]);
-  const initials = React.useMemo(() => initialsForUser(currentUser), [currentUser]);
 
   React.useEffect(() => {
     if (!menuOpen) return;
@@ -143,11 +141,10 @@ export default function Topbar({ onToggleSidebar, sidebarToggleRef, sidebarHidde
             onClick={() => setMenuOpen((open) => !open)}
           >
             <span className="cms-topbar__user-avatar">
-              {avatarUrl ? (
-                <img src={avatarUrl} alt="" />
-              ) : (
-                <span className="cms-topbar__user-initials">{initials}</span>
-              )}
+              <UserAvatarImage
+                user={currentUser}
+                initialsClassName="cms-topbar__user-initials"
+              />
             </span>
           </button>
 

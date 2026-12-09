@@ -99,6 +99,23 @@ export function resolveAvatarUrl(avatar?: string | null): string | undefined {
   return resolveStorageAssetUrl(avatar);
 }
 
+/** Prefer server-built `avatar_url` (correct APP_URL); fall back to stored path. */
+export function resolveUserAvatarUrl(
+  user?: (Partial<User> & { avatar_url?: string | null }) | null
+): string | undefined {
+  if (!user) return undefined;
+
+  const serverUrl = user.avatar_url?.trim();
+  if (serverUrl) {
+    if (/^https?:\/\//i.test(serverUrl)) {
+      return serverUrl;
+    }
+    return resolveStorageAssetUrl(serverUrl);
+  }
+
+  return resolveStorageAssetUrl(user.avatar);
+}
+
 export function initialsForUser(user: Partial<User> | null | undefined): string {
   const fname = (user?.fname || "").trim();
   const lname = (user?.lname || "").trim();

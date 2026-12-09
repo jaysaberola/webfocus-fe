@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { getCurrentUserCached, initialsForUser, readStoredCurrentUser, resolveAvatarUrl, subscribeCurrentUserUpdated, userPermissionsLoaded } from "@/lib/currentUser";
+import { getCurrentUserCached, readStoredCurrentUser, subscribeCurrentUserUpdated, userPermissionsLoaded } from "@/lib/currentUser";
+import UserAvatarImage from "@/components/UI/UserAvatarImage";
 import { canAccessCommercePortal, CMS_NAV_ITEMS, COMMERCE_PORTAL_ITEM, filterCmsNavItems } from "@/lib/navPermissions";
 import { getRoleDisplayLabel } from "@/lib/userRoles";
 import type { User } from "@/services/accountService";
@@ -41,8 +42,6 @@ export default function Sidebar({ isOpen, isMobile, onClose, width }: SidebarPro
     }
   }, [userLoaded, currentUser]);
 
-  const userInitials = useMemo(() => initialsForUser(currentUser), [currentUser]);
-  const avatarUrl = useMemo(() => resolveAvatarUrl(currentUser?.avatar), [currentUser?.avatar]);
 
   const isActive = (href: string) => pathname === href;
   const isPathActive = (href: string) => pathname === href || pathname?.startsWith(`${href}/`);
@@ -120,10 +119,7 @@ export default function Sidebar({ isOpen, isMobile, onClose, width }: SidebarPro
 
       <div className="sb-user">
         <div className="sb-avatar">
-          {avatarUrl
-            ? <img src={avatarUrl} alt="Avatar" />
-            : <span>{userInitials}</span>
-          }
+          <UserAvatarImage user={currentUser} alt="Avatar" />
         </div>
         <div style={{ minWidth: 0 }}>
           <div className="sb-username">

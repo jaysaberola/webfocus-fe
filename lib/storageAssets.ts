@@ -1,3 +1,12 @@
+/** Laravel public app root (no trailing `/api`). */
+export function getApiPublicOrigin(): string {
+  let configured = (process.env.NEXT_PUBLIC_API_URL || "").trim().replace(/\/$/, "");
+  if (configured.endsWith("/api")) {
+    configured = configured.slice(0, -4);
+  }
+  return configured;
+}
+
 /**
  * Build a storage asset URL that works on localhost and production.
  * Accepts a relative storage path (`banners/foo.jpg`), `/storage/...`, or a full URL
@@ -18,9 +27,8 @@ export function resolveStorageAssetUrl(pathOrUrl?: string | null): string | unde
       raw.slice(markerIndex + storageMarker.length).split("?")[0]?.split("#")[0] ?? "";
     if (!storagePath) return undefined;
 
-    const configuredBase = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
-    const base = configuredBase.endsWith("/api") ? configuredBase.slice(0, -4) : configuredBase;
-    if (!base) return `/storage/${storagePath}`;
+    const base = getApiPublicOrigin();
+    if (!base) return raw;
     return `${base}/storage/${storagePath}`;
   }
 
@@ -35,8 +43,7 @@ export function resolveStorageAssetUrl(pathOrUrl?: string | null): string | unde
   storagePath = storagePath.replace(/^\/+/, "").split("?")[0]?.split("#")[0] ?? "";
   if (!storagePath) return undefined;
 
-  const configuredBase = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
-  const base = configuredBase.endsWith("/api") ? configuredBase.slice(0, -4) : configuredBase;
+  const base = getApiPublicOrigin();
 
   if (!base) return `/storage/${storagePath}`;
   return `${base}/storage/${storagePath}`;

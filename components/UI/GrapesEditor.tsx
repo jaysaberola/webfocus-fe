@@ -11,10 +11,12 @@ import {
   enhanceFoundationBlocks,
   normalizeStudioCategory,
   registerAdvancedCmsBlocks,
+} from "./grapesStudio";
+import {
+  consolidateFormsBlockCategory,
   registerBasicStudioBlocks,
   registerFormStudioBlocks,
-  consolidateFormsBlockCategory,
-} from "./grapesStudio";
+} from "./grapesStudioBlockRegistrations";
 import { registerCanvasWebsiteTemplates } from "./grapesWebsiteTemplates";
 import { applyContactUsPageSlugPolicy, registerContactUsPageTemplates } from "./grapesContactUsTemplates";
 import { registerCmsContactFormBlock } from "./grapesContactForm";

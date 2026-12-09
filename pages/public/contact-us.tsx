@@ -15,17 +15,7 @@ import {
   sanitizePhMobileInput,
 } from "@/lib/phMobile";
 
-const OFFICE = {
-  addressLines: [
-    "Unit 907-909, Antel Global Corporate Center,",
-    "Julia Vargas Avenue, Ortigas Center,",
-    "Pasig City, Philippines",
-  ],
-  phone: "+63 (2) 8706-5796",
-  phoneHref: "tel:+63287065796",
-  email: "customercare@webfocus.ph",
-  mapQuery: "Antel+Global+Corporate+Center+Julia+Vargas+Avenue+Ortigas+Center+Pasig+City",
-};
+import { WEBFOCUS_OFFICE as OFFICE } from "@/lib/webfocusOffice";
 
 const PREFERRED_SERVICE_OPTIONS = [
   "Hosting",
