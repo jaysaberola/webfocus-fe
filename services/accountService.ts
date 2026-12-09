@@ -41,17 +41,14 @@ export const accountService = {
     formData.append("fname", payload.fname);
     formData.append("lname", payload.lname);
 
-    const hasAvatar = Boolean(payload.avatar);
     if (payload.avatar) {
       formData.append("avatar", payload.avatar, payload.avatar.name || "avatar.jpg");
     }
 
-    if (hasAvatar) {
-      return postMultipartAuth<{ message: string; user: User }>("/user/profile", formData);
-    }
-
-    const { data } = await axiosInstance.post("/user/profile", formData);
-    return data as { message: string; user: User };
+    return postMultipartAuth<{ message: string; user: User; avatar_uploaded?: boolean }>(
+      "/user/profile",
+      formData
+    );
   },
 
   /* 🔹 Update email */

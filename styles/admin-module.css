@@ -891,6 +891,18 @@
   font-size: 1.25rem;
 }
 
+.cms-settings-file__avatar-initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #1d4ed8;
+  background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+}
+
 .cms-settings-file__meta {
   min-width: 0;
   flex: 1;

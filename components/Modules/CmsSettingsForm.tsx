@@ -92,6 +92,7 @@ export function CmsSettingsFileField({
   accept,
   onChange,
   previewVariant = "logo",
+  previewInitials,
 }: {
   label: string;
   previewUrl?: string | null;
@@ -100,14 +101,29 @@ export function CmsSettingsFileField({
   accept?: string;
   onChange: (event: ChangeEvent<HTMLInputElement>) => void;
   previewVariant?: "logo" | "favicon" | "avatar";
+  previewInitials?: string;
 }) {
+  const [previewFailed, setPreviewFailed] = useState(false);
+
+  useEffect(() => {
+    setPreviewFailed(false);
+  }, [previewUrl]);
+
+  const showPreviewImg = Boolean(previewUrl && !previewFailed);
+
   return (
     <div className="cms-settings-file">
       <label className="cms-settings-field__label">{label}</label>
       <div className="cms-settings-file__card">
         <div className={`cms-settings-file__preview cms-settings-file__preview--${previewVariant}`}>
-          {previewUrl ? (
-            <img src={previewUrl} alt={label} />
+          {showPreviewImg ? (
+            <img
+              src={previewUrl!}
+              alt=""
+              onError={() => setPreviewFailed(true)}
+            />
+          ) : previewInitials && previewVariant === "avatar" ? (
+            <span className="cms-settings-file__avatar-initials">{previewInitials}</span>
           ) : (
             <span className="cms-settings-file__placeholder">
               <i className="fa-solid fa-image" aria-hidden="true" />

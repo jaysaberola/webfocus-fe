@@ -106,11 +106,19 @@ export function useCommerceAdminAuth() {
       });
 
     const unsub = subscribeCurrentUserUpdated(() => {
-      const cachedUser = readStoredCurrentUser();
-      if (!cachedUser || !isCommerceStaffUser(cachedUser)) return;
-      if (userPermissionsLoaded(cachedUser)) {
-        applyUser(cachedUser);
-      }
+      void getCurrentUserCached({ force: true })
+        .then((nextUser) => {
+          if (!alive) return;
+          if (!isCommerceStaffUser(nextUser)) return;
+          applyUser(nextUser);
+        })
+        .catch(() => {
+          const cachedUser = readStoredCurrentUser();
+          if (!cachedUser || !isCommerceStaffUser(cachedUser)) return;
+          if (userPermissionsLoaded(cachedUser)) {
+            applyUser(cachedUser);
+          }
+        });
     });
 
     return () => {

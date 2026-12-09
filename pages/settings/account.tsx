@@ -6,8 +6,11 @@ import { accountService } from "@/services/accountService";
 import { toast } from "@/lib/toast";
 import {
   getCurrentUserCached,
+  initialsForUser,
   notifyCurrentUserUpdated,
   resolveUserAvatarUrl,
+  storeCurrentUser,
+  subscribeCurrentUserUpdated,
 } from "@/lib/currentUser";
 import type { User } from "@/services/accountService";
 import CmsModuleShell from "@/components/Modules/CmsModuleShell";
@@ -44,10 +47,11 @@ function AccountSettingsPage() {
       : firstName?.[0] || "U";
 
   const avatarUrl = avatarFile ? URL.createObjectURL(avatarFile) : resolveUserAvatarUrl(profileUser);
+  const avatarInitials = initialsForUser({ fname: firstName, lname: lastName, email });
   const avatarFileLabel = avatarFile
     ? avatarFile.name
     : profileUser?.avatar
-      ? profileUser.avatar.split("/").pop() || profileUser.avatar
+      ? String(profileUser.avatar).replace(/\\/g, "/").split("/").pop() || profileUser.avatar
       : "No file selected";
 
 
@@ -80,7 +84,14 @@ function AccountSettingsPage() {
         );
       }
 
+      if (result.user) {
+        const merged = { ...(profileUser ?? {}), ...result.user } as User;
+        storeCurrentUser(merged);
+        setProfileUser(merged);
+      }
+
       const user = await getCurrentUserCached({ force: true });
+      storeCurrentUser(user);
       setProfileUser(user);
       setAvatarFile(null);
       notifyCurrentUserUpdated();
@@ -113,8 +124,18 @@ function AccountSettingsPage() {
       }
     };
 
-    loadUser();
+    void loadUser();
+    const unsub = subscribeCurrentUserUpdated(() => {
+      void loadUser();
+    });
+    return () => unsub();
   }, []);
+
+  useEffect(() => {
+    return () => {
+      if (avatarUrl?.startsWith("blob:")) URL.revokeObjectURL(avatarUrl);
+    };
+  }, [avatarUrl]);
 
 
   return (
@@ -178,9 +199,10 @@ function AccountSettingsPage() {
                     <CmsSettingsFileField
                       label="Avatar"
                       previewUrl={avatarUrl}
+                      previewInitials={avatarInitials}
                       fileName={avatarFileLabel}
-                      hint="300×300 px • Max 1MB • JPEG or PNG"
-                      accept=".jpeg,.jpg,.png"
+                      hint="300×300 px • Max 2MB • JPEG or PNG"
+                      accept=".jpeg,.jpg,.png,.webp"
                       onChange={handleAvatarChange}
                       previewVariant="avatar"
                     />

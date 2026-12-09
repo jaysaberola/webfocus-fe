@@ -114,17 +114,14 @@ export function resolveUserAvatarUrl(
   if (!user) return undefined;
 
   const version = user.avatar ?? null;
-  const serverUrl = user.avatar_url?.trim();
-  if (serverUrl) {
-    if (/^https?:\/\//i.test(serverUrl)) {
-      return avatarCacheBust(serverUrl, version);
-    }
-    const resolved = resolveStorageAssetUrl(serverUrl);
-    return resolved ? avatarCacheBust(resolved, version) : undefined;
-  }
+  // Resolve from storage path first (same as website logo / favicon in CMS settings).
+  const fromPath = resolveStorageAssetUrl(user.avatar);
+  if (fromPath) return avatarCacheBust(fromPath, version);
 
-  const resolved = resolveStorageAssetUrl(user.avatar);
-  return resolved ? avatarCacheBust(resolved, version) : undefined;
+  const fromUrl = resolveStorageAssetUrl(user.avatar_url);
+  if (fromUrl) return avatarCacheBust(fromUrl, version);
+
+  return undefined;
 }
 
 export function initialsForUser(user: Partial<User> | null | undefined): string {
