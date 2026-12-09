@@ -1,8 +1,6 @@
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import ConfirmModal from "@/components/UI/ConfirmModal";
-import UserAvatarImage from "@/components/UI/UserAvatarImage";
 import { COMMERCE_ADMIN_TABS } from "@/lib/commerceAdmin/mockData";
 import { getCommerceDashboardCached, readCommerceDashboardCache } from "@/lib/commerceAdmin/dashboardCache";
 import { useStaffUnreadCount } from "@/lib/commerceAdmin/useStaffUnreadCount";
@@ -32,9 +30,6 @@ export default function CommerceAdminShell({ activeTab, onTabChange, user }: Pro
   );
 
   const activeItem = visibleTabs.find((tab) => tab.id === activeTab) ?? visibleTabs[0];
-  const userDisplayName = user
-    ? `${user.fname || ""} ${user.lname || ""}`.trim() || user.email || "Staff"
-    : "Staff";
   const drawerBadgeTotal =
     (visibleTabs.some((tab) => tab.id === "approvals") ? pendingApprovals : 0) +
     (visibleTabs.some((tab) => tab.id === "notifications") ? unreadNotifications : 0);
@@ -141,24 +136,6 @@ export default function CommerceAdminShell({ activeTab, onTabChange, user }: Pro
                   <i className="fa-solid fa-xmark" aria-hidden="true" />
                 </button>
               </div>
-              {user ? (
-                <div className={styles.moduleDrawerProfile}>
-                  <div className={styles.moduleDrawerProfileAvatar}>
-                    <UserAvatarImage
-                      user={user}
-                      initialsClassName={styles.moduleDrawerProfileInitials}
-                    />
-                  </div>
-                  <Link
-                    href="/settings/account"
-                    className={styles.moduleDrawerProfileCard}
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    <strong>{userDisplayName}</strong>
-                    <span>Edit profile &amp; avatar</span>
-                  </Link>
-                </div>
-              ) : null}
               <nav className={styles.moduleDrawerNav}>
                 {visibleTabs.map((tab) => {
                   const isActive = activeTab === tab.id;
@@ -220,7 +197,6 @@ export default function CommerceAdminShell({ activeTab, onTabChange, user }: Pro
         </div>
       </div>
 
-      <div className={styles.moduleTabNavRow}>
       <nav className={styles.moduleTabNav} aria-label="Commerce admin modules">
         {visibleTabs.map((tab) => {
           const isActive = activeTab === tab.id;
@@ -250,18 +226,6 @@ export default function CommerceAdminShell({ activeTab, onTabChange, user }: Pro
           );
         })}
       </nav>
-      {user ? (
-        <Link href="/settings/account" className={styles.moduleTabProfile} title="Account settings">
-          <span className={styles.moduleTabProfileAvatar}>
-            <UserAvatarImage
-              user={user}
-              initialsClassName={styles.moduleTabProfileInitials}
-            />
-          </span>
-          <span className={styles.moduleTabProfileName}>{userDisplayName}</span>
-        </Link>
-      ) : null}
-      </div>
       {drawer}
       <ConfirmModal
         show={logoutOpen}
